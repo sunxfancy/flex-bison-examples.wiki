@@ -97,6 +97,7 @@ reduce:         yyssp -= yyr2[yyn];
                 yystate = (0 <= yyi && yyi <= YYLAST && yycheck[yyi] == *yyssp
                         ? yytable[yyi]
                         : yydefgoto[yylhs]);
+                yyssp++;
                 goto start;
             } else { // shift case
                 return ';'; 
