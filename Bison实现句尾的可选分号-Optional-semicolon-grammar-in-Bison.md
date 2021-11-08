@@ -61,7 +61,7 @@ int a = call
 
 这里我们就添加了一个新的过滤器函数，将`yychar` - lookahead符号， `yystate` - 当前的自动机状态， `yyssp` - 当前的自动机栈都传入进来，我们会对自动机进行模拟运行，在确定自动机可以进行shift操作时，认为分号插入正确，在遇到异常时，则返回下一个非'\n'的token表示跳过当前这一系列的换行，说明目前不适合插入分号。
 
-要注意，自动机必须执行到下一个shift操作时才能知道是否遇到了异常，如果只执行一步reduce，有可能会在更高层级的语法上报错。下面这段核心代码，实际上和bison的核心下推自动机执行语句是等价的。
+要注意，自动机必须执行到下一个shift操作时才能知道是否遇到了异常，如果只执行一步reduce，有可能会在更高层级的语法上报错。下面这段核心代码，实际上和Bison的核心下推自动机执行语句是等价的。
 
 ```c
 
@@ -109,7 +109,7 @@ reduce:         yyssp -= yyr2[yyn];
 }
 ```
 
-bison本身是不提供yyfilter这个函数接口的，他是直接自己调用了yylex,但由于bison支持自定义skeleton,可以把对yyfilter的调用手工写到我们使用的skeleton中, 找到b4_yylex这段对yylex的生成语句，在后面添加了yyfilter的调用：
+Bison本身是不提供`yyfilter`这个函数接口的，他是直接自己调用了`yylex`,但由于bison支持自定义skeleton,可以把对`yyfilter`的调用手工写到我们使用的skeleton中, 找到`b4_yylex`这段对`yylex`的生成语句，在后面添加了`yyfilter`的调用：
 ```c
       if (yypushed_loc)
         yylloc = *yypushed_loc;]])])], [[
@@ -119,7 +119,7 @@ bison本身是不提供yyfilter这个函数接口的，他是直接自己调用�
 
 ```
 
-同时我们需要在parser.y中指定使用的skeleton，可以使用的相对目录是相对parser.y的位置而言的，这里只需要把完整的skeleton放到parser.y同目录下，并添加如下指令即可找到： 
+同时我们需要在`parser.y`中指定使用的skeleton，可以使用的相对目录是相对`parser.y`的位置而言的，这里只需要把完整的skeleton放到`parser.y`同目录下，并添加如下指令即可找到： 
 ```
 %skeleton "./bison.m4"
 ```
