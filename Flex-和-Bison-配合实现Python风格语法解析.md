@@ -85,3 +85,5 @@ int yyfilter(int yychar, int yyn, int yystate, yy_state_t *yyssp) {
 
 要注意，yyfilter是在[optional semicolon](https://github.com/sunxfancy/flex-bison-examples/wiki/Bison%E5%AE%9E%E7%8E%B0%E5%8F%A5%E5%B0%BE%E7%9A%84%E5%8F%AF%E9%80%89%E5%88%86%E5%8F%B7-Optional-semicolon-grammar-in-Bison)一文中提到的自定义函数，需要用到自定义的skeleton。
 
+完整代码 [https://github.com/sunxfancy/flex-bison-examples/tree/master/python-like-indentation](https://github.com/sunxfancy/flex-bison-examples/tree/master/python-like-indentation)
+
