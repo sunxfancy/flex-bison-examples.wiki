@@ -56,3 +56,32 @@ def work(name):
 void myunput(char c) { unput(c); }
 void beginIndent() { BEGIN(INITIAL); }
 ```
+
+于是，在结合上判断句尾的分号后，我们可以在yyfilter中实现如下效果，在每次遇到换行符时进行3次判断，是否需要一个分号，需要的话则输出一个分号。同时将unput换行符，这样相当于没有读入这个token。这样当不需要分号了之后，就去判断是否需要INDENT和DEDENT两个符号。
+如果都不需要的时候，那么就去跳过当前的换行，直到下一个不是换行符。
+
+```C
+int yyfilter(int yychar, int yyn, int yystate, yy_state_t *yyssp) {
+    if (yychar == '\n' || yychar == YYEOF) {
+        /* do we need a ';' ? */
+        int r = try_symbol(yychar, yyn, yystate, yyssp, ';');
+        if (r != -1) { printf("unput \\n"); myunput('\n'); return r; }
+        
+        /* do we need a INDENT or DEDENT ? */
+        r = try_symbol(yychar, yyn, yystate, yyssp, INDENT);
+        if (r != -1) { printf("unput \\n"); myunput('\n'); beginIndent(); return yylex(); }
+
+        r = try_symbol(yychar, yyn, yystate, yyssp, DEDENT);
+        if (r != -1) { printf("unput \\n"); myunput('\n'); beginIndent(); return yylex(); }
+
+        do { yychar = yylex(); } while (yychar == '\n'); 
+        printf("jump to next: %d\n", yychar);
+        return yychar;
+
+    }
+    return yychar;
+}
+```
+
+要注意，yyfilter是在[optional semicolon](https://github.com/sunxfancy/flex-bison-examples/wiki/Bison%E5%AE%9E%E7%8E%B0%E5%8F%A5%E5%B0%BE%E7%9A%84%E5%8F%AF%E9%80%89%E5%88%86%E5%8F%B7-Optional-semicolon-grammar-in-Bison)一文中提到的自定义函数，需要用到自定义的skeleton。
+
